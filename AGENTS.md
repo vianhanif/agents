@@ -411,6 +411,8 @@ To add the gateway to your MCP configuration (e.g., `~/.claude/mcp.json` or `~/.
 
 Remove standalone MCP server entries once configured.
 
+**Exception — `grafana-prod` / `grafana-sandbox`:** these stay as local **stdio** servers (`uvx mcp-grafana`) in `~/.codex/config.toml` and are **not** gateway-registered. Sessions that only receive gateway-namespaced tools cannot call them — use the direct Grafana HTTP API instead (see the Grafana section below).
+
 ### Context7 — Library Documentation
 
 Use `context7__resolve-library-id` and `context7__query-docs` (via the gateway) to fetch current documentation whenever the user asks about a library, framework, SDK, API, CLI tool, or cloud service — even well-known ones like React, Next.js, Prisma, Express, Tailwind, Django, or Spring Boot. This includes API syntax, configuration, version migration, library-specific debugging, setup instructions, and CLI tool usage. Use even when you think you know the answer — your training data may not reflect recent changes. Prefer this over web search for library docs.
@@ -479,6 +481,71 @@ Use `metabase-testing__*` tools via the gateway (registered instance slug: `meta
 4. `metabase-testing__create_dashboard` / `metabase-testing__add_card_to_dashboard` — dashboard builds
 
 **Permissions:** Use `metabase-testing__list_permission_groups` / `metabase-testing__get_collection_permissions` before modifying access.
+
+---
+
+### Grafana — Observability & Monitoring Dashboards
+
+Grafana is **NOT gateway-registered** — use direct HTTP API via bash (`curl`) for all operations.
+
+**Available environments:**
+- Production: `grafana-prod` — `http://localhost:3001`
+- Sandbox: `grafana-sandbox` — `http://localhost:3000`
+
+**Start the tunnel (k8s port-forward, must be running first):**
+```bash
+# prod
+kubectl --context arn:aws:eks:ap-southeast-3:322814419571:cluster/cluster-production \
+  --namespace monitoring port-forward svc/grafana 3001:80
+
+# sandbox
+kubectl --context arn:aws:eks:ap-southeast-3:930338548887:cluster/cluster-sandbox-jkt \
+  --namespace monitoring port-forward svc/grafana 3000:80
+```
+
+**Auth methods:**
+1. **Service account token** (preferred for automation; from `~/.codex/config.toml`):
+   ```bash
+   TOK=$(grep -A5 'mcp_servers.grafana-prod.env' ~/.codex/config.toml | grep GRAFANA_SERVICE_ACCOUNT_TOKEN | cut -d'"' -f2)
+   curl -H "Authorization: Bearer $TOK" http://localhost:3001/api/<endpoint>
+   ```
+2. **Basic auth** (interactive; uses shell env vars):
+   ```bash
+   # prod
+   curl -u "$PROD_GRAFANA_USER:$PROD_GRAFANA_PASS" http://localhost:3001/api/<endpoint>
+   # sandbox
+   curl -u "$SANDBOX_GRAFANA_USER:$SANDBOX_GRAFANA_PASS" http://localhost:3000/api/<endpoint>
+   ```
+
+**Common endpoints:**
+- `GET /api/search?type=dash-db` — list dashboards
+- `GET /api/dashboards/uid/<uid>` — get dashboard by UID
+- `GET /api/datasources` — list datasources (CloudWatch, Loki, Prometheus, Tempo) with numeric `id` + `uid`
+- `GET /api/folders` — list folders
+- `POST /api/datasources/proxy/<numeric-id>/loki/api/v1/query_range` — Loki range queries (uses datasource **numeric id**, not uid)
+- `GET /api/health` — health check
+
+**Loki query example (prod):**
+```bash
+TOK=$(grep -A5 'mcp_servers.grafana-prod.env' ~/.codex/config.toml | grep GRAFANA_SERVICE_ACCOUNT_TOKEN | cut -d'"' -f2)
+LOKI_ID=$(curl -H "Authorization: Bearer $TOK" http://localhost:3001/api/datasources \
+  | jq -r '.[] | select(.name=="Loki") | .id')  # numeric id (currently 2)
+
+END_NS=$(( $(date +%s) * 1000000000 ))
+START_NS=$(( END_NS - 3600000000000 ))   # 1h back
+
+curl -H "Authorization: Bearer $TOK" \
+  "http://localhost:3001/api/datasources/proxy/$LOKI_ID/loki/api/v1/query_range" \
+  --data-urlencode 'query={app="core-api"}' \
+  --data-urlencode "start=$START_NS" \
+  --data-urlencode "end=$END_NS" \
+  --data-urlencode 'limit=100' | jq -c '.data.result[] | {stream, n: (.values | length)}'
+```
+
+**Gotchas:**
+- Grafana 12 proxy only accepts the datasource **numeric id**; uid-based proxy returns 400/404.
+- `start` / `end` require Unix **nanoseconds** (RFC3339 also works). Loki rejects `now-1h` — compute the window in shell arithmetic.
+- Port-forwards must be active. Verify first: `lsof -nP -iTCP:3001 -sTCP:LISTEN`.
 
 ---
 
@@ -595,6 +662,7 @@ When multiple MCPs overlap capabilities:
 - **Library docs** → context7__* via the gateway
 - **Bug reports / session replays** → jam__* via the gateway
 - **Analytics/SQL** → metabase-testing__* via the gateway
+- **Observability / logs / metrics / dashboards** → grafana direct HTTP API (curl)
 - **Structured reasoning (high-ambiguity only)** → sequential-thinking__sequentialthinking via the gateway
 
 ---

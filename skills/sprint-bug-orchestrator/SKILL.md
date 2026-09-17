@@ -1,3 +1,8 @@
+---
+name: sprint-bug-orchestrator
+description: Automates the triage and orchestration of BUG tickets from a sprint document. Filters for tickets with Jam evidence links.
+---
+
 # /sprint-bug-orchestrator
 
 ## Overview
