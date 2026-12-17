@@ -121,11 +121,24 @@ pkgutil --pkgs | tail -100 > "$OUT/installed-pkgs-tail.txt"
 
 TCC permissions and quarantine (privacy/FDA/Accessibility/Screen Recording signals):
 ```bash
-sqlite3 ~/Library/Application\ Support/com.apple.TCC/TCC.db \
-  "SELECT service, client, auth_value, datetime(last_modified,'unixepoch') FROM access;" \
-  > "$OUT/tcc-user.txt" 2>/dev/null
-# System TCC: requires sudo/FDA; run only with explicit user approval and record in report.
-# sudo sqlite3 /Library/Application\ Support/com.apple.TCC/TCC.db \
+# macOS splits TCC into two DBs: system (/Library/Application Support/com.apple.TCC/TCC.db,
+# root:wheel mode 644 — world-readable) and per-user (~/Library/Application Support/com.apple.TCC/TCC.db).
+# The per-user DB is created lazily on the first per-user TCC decision. Its absence is expected
+# ENOENT on a fresh/uninitialized profile — treat as N/A (success), NOT a permission error and
+# NOT missing Full Disk Access. Only a present-but-unreadable DB is a permission/FDA gap.
+TCC_USER_DB="$HOME/Library/Application Support/com.apple.TCC/TCC.db"
+if [ ! -e "$TCC_USER_DB" ]; then
+  echo "STATUS: ABSENT — ENOENT (user TCC.db not created; fresh/uninitialized profile; created on first per-user TCC decision). Not a permission error." > "$OUT/tcc-user.txt"
+elif [ ! -r "$TCC_USER_DB" ]; then
+  echo "STATUS: PRESENT but UNREADABLE — permission/FDA denial ($TCC_USER_DB)." > "$OUT/tcc-user.txt"
+else
+  sqlite3 "$TCC_USER_DB" \
+    "SELECT service, client, auth_value, datetime(last_modified,'unixepoch') FROM access;" \
+    > "$OUT/tcc-user.txt" 2>/dev/null
+fi
+# System TCC DB: world-readable (root:wheel 644); sudo only if unreadable. Run only with
+# explicit user approval / elevated handoff and record in report.
+# sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" \
 #   "SELECT service, client, auth_value, datetime(last_modified,'unixepoch') FROM access;" \
 #   > "$OUT/tcc-system.txt" 2>/dev/null
 
@@ -383,10 +396,17 @@ Resolve at pre-flight; reuse as `$OUT`, `$WINDOW`, etc.
 
 ### Step 3 — Re-run with elevated access (close privileged gaps)
 
-- **Trigger**: any skipped/failed privileged check: `sudo -n` auth failure, unreadable TCC DB / `QuarantineEventsV2`, `sfltool dumpbtm`/`profiles list -all` errors, `/private/var/folders` not scanned.
+- **Trigger**: any skipped/failed privileged check: `sudo -n` auth failure, unreadable TCC DB / `QuarantineEventsV2` (`unable to open database file`), `sfltool dumpbtm`/`profiles list -all` errors, `/private/var/folders` not scanned.
+- **Note (TCC absence ≠ failure)**: if the per-user TCC DB does not exist (`$HOME/Library/Application Support/com.apple.TCC` absent), that is expected ENOENT on a fresh/uninitialized profile (created on first per-user TCC decision) — record as OK / N/A, do **not** mark failure or diagnose missing FDA, and do not re-run just for user TCC. The system TCC DB at `/Library/Application Support/com.apple.TCC/TCC.db` is world-readable (root:wheel 644); it is the one to query for TCC grants. In the elevated script, check `[ -e "$TCC_USER_DB" ]` first: absent → write an `ABSENT — ENOENT ... Not a permission error` status line to `tcc-user.txt` and log OK/N/A; only a present-but-unreadable DB (or SQLite error) is a permission/FDA gap.
 - **How**: re-run with sudo/FDA only the gapped checks: `/Library` and root-owned paths, TCC-protected stores (user + system TCC DB, see workflow §3), BTM (`sudo sfltool dumpbtm`), configuration profiles (`sudo profiles list -all`), and the quarantine database (`~/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2`); investigate `security` spike parent process with `log show`/Endpoint Security telemetry if available; also `sudo rg ... /private/var/folders`. Confirm Full Disk Access is granted to the terminal (or the user runs the command interactively).
 - **Pass**: gaps closed and outputs saved to `$OUT` with a new timestamped suffix; update report limits.
-- **Fallback (no sudo/FDA)**: do not retry silently or attempt privilege escalation. List each unclosed gap verbatim in `REPORT.md` → Limits, state that verdict confidence is reduced, and optionally schedule user-assisted rerun.
+- **Default when sudo/FDA unavailable — user-run script handoff**: if the agent cannot prompt for a sudo password or FDA is missing, do **not** retry silently or escalate. Generate:
+  1. `$OUT/elevated_collect.sh` (`chmod +x` optional) — self-contained, read-only, asks `sudo -v` interactively in the user's own terminal, `mkdir -p "$OUT/elevated"`, runs only the gapped read-only collectors: `/Library` + root-owned path secret-pattern scan (paths only); user + system TCC DB query (`sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" ...`; for the per-user TCC DB check existence first — absent = expected ENOENT on fresh profile → write an `ABSENT — ENOENT ... Not a permission error` status line and log OK/N/A, not failure; query only if present, present-but-unreadable = permission/FDA gap); `sudo sfltool dumpbtm`; `sudo profiles list -all`; quarantine DB (user FDA-dependent); targeted `/private/var/folders` scan (`sudo rg -uuu -l ...`); `security` spike parent attribution via focused `log show` + detection check (`command -v eslogger`, EDR presence — do **not** install/enable); `who`/`last`/`ps` snapshot. Never prints secret values, never mutates state, redacts obvious secrets in excerpts where feasible (same sed redaction as §4). Writes each output to `$OUT/elevated/<name>.txt`.
+  2. `$OUT/README_ELEVATED.md` — short instructions: what the script does (read-only), the exact command `bash "$OUT/elevated_collect.sh"`, expected runtime, output dir, and the redaction rule.
+  3. User runs `bash "$OUT/elevated_collect.sh"` in their terminal. On completion the agent imports/verifies `$OUT/elevated/` (files present, non-empty, expected names), correlates into the timeline, and updates `REPORT.md` Limits/verdict.
+  4. **Secret handling rule**: user never pastes raw secret-bearing output; outputs stay in the local restricted `$OUT/elevated/` dir; if the agent must receive output, user/agent redacts first.
+  5. Approval gate still applies; script handoff is the **default** when sudo/FDA is unavailable.
+- **Fallback (if user declines/unable to run script)**: list each unclosed gap verbatim in `REPORT.md` → Limits, state that verdict confidence is reduced, and optionally schedule user-assisted rerun.
 - **Approval**: **required** per command or as one explicit sudo/FDA batch; never prompt for secrets.
 
 ### Step 4 — Escalate to MDM/EDR / IT security
@@ -432,7 +452,7 @@ Resolve at pre-flight; reuse as `$OUT`, `$WINDOW`, etc.
 
 Portable by design — no personal paths, hostnames, or credentials live in the workflow.
 
-- **Prerequisites**: macOS with `rg`, `python3`, `sqlite3`, `log`, `tmutil` (optional snapshot). Full Disk Access (`System Settings → Privacy & Security → Full Disk Access`) and admin/sudo for BTM, profiles, system TCC, `/private/var/folders`, root paths. Without sudo/FDA the scan still runs but must list gaps in Limits.
+- **Prerequisites**: macOS with `rg`, `python3`, `sqlite3`, `log`, `tmutil` (optional snapshot). Full Disk Access (`System Settings → Privacy & Security → Full Disk Access`) and admin/sudo for BTM, profiles, system TCC, `/private/var/folders`, root paths. Without sudo/FDA the scan still runs but must list gaps in Limits. When the agent cannot prompt for sudo/FDA, default to the Step 3 user-run script handoff (`$OUT/elevated_collect.sh` + `README_ELEVATED.md`); agent imports `$OUT/elevated/` only after user runs it locally.
 - **Time window**: parameterized (`WINDOW`); default `4d` for unified logs and `-14` days for recent secret-file mtime — widen for incident timeline.
 - **Multi-agent split (optional)**: after pre-flight approval, run 3 read-only sub-agents in parallel:
   - **A** — system baseline (0) + credential triage/shell/SSH (1, 4) + extension audit (5) → `DOC1_credentials_triage.md`
