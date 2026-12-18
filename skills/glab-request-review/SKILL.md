@@ -61,7 +61,7 @@ Thin prompt skill: ensure an MR is visible to the glab-worker poller, then post 
    glab mr update <iid> -R <repo> --reviewer +alvian.r.hanif --yes
 
    # Post the plain ask comment (own MR: this step only)
-   glab mr note <iid> -R <repo> -m "@alvian.r.hanif please review this MR"
+   glab mr note create <iid> -R <repo> -m "@alvian.r.hanif please review this MR"
    ```
 
 6. **Report**
