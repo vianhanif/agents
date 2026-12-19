@@ -1,7 +1,7 @@
 ---
 name: firecrawl
 description: |
-  Firecrawl CLI overview. Use for a generic or ambiguous web task, or when the user asks which Firecrawl operation fits. Specific operations route to their dedicated skills: firecrawl-search, firecrawl-scrape, firecrawl-map, firecrawl-crawl, firecrawl-parse, firecrawl-download, firecrawl-interact, firecrawl-agent. Do NOT trigger for local file operations, git commands, deployments, or code editing tasks.
+  Firecrawl MCP/CLI overview. Use for web search, scrape, map, crawl, extract, parse, interact, monitor, or when the user asks which Firecrawl operation fits. Prefer 9router-gateway `firecrawl__*` tools; fall back to Firecrawl CLI only when MCP is unavailable. Do NOT trigger for local file operations, git commands, deployments, or code editing tasks.
 allowed-tools:
   - Bash(firecrawl *)
   - Bash(npx firecrawl *)
@@ -14,7 +14,7 @@ Search, scrape, and interact with the web. Returns clean markdown optimized for 
 
 Run `firecrawl --help` or `firecrawl <command> --help` for full option details.
 
-If the task is to integrate Firecrawl into an application, add `FIRECRAWL_API_KEY` to a project, or choose endpoint usage in product code, use the `firecrawl-integrate` skills. They are already installed alongside this CLI skill when you run `firecrawl init`.
+If the task is to integrate Firecrawl into an application or choose endpoint usage in product code, use the Firecrawl API docs or MCP tools directly; this repo keeps only the Firecrawl overview skill.
 
 ## Prerequisites
 
@@ -98,17 +98,11 @@ All 9router-gateway Firecrawl tools use the `firecrawl__` prefix:
 
 ## When to Load References
 
-- **Searching the web or finding sources first** -> [firecrawl-search](../firecrawl-search/SKILL.md)
-- **Scraping a known URL** -> [firecrawl-scrape](../firecrawl-scrape/SKILL.md)
-- **Finding URLs on a known site** -> [firecrawl-map](../firecrawl-map/SKILL.md)
-- **Bulk extraction from a docs section or site** -> [firecrawl-crawl](../firecrawl-crawl/SKILL.md)
-- **AI-powered structured extraction from complex sites** -> [firecrawl-agent](../firecrawl-agent/SKILL.md)
-- **Clicks, forms, login, pagination, or post-scrape browser actions** -> [firecrawl-interact](../firecrawl-interact/SKILL.md)
-- **Downloading a site to local files** -> [firecrawl-download](../firecrawl-download/SKILL.md)
-- **Parsing a local file (PDF, DOCX, XLSX, HTML, etc.)** -> [firecrawl-parse](../firecrawl-parse/SKILL.md)
+- **Web operations** -> use the matching `firecrawl__*` MCP tool listed above (search, scrape, map, crawl, extract, agent, interact, parse, monitor, research)
+- **CLI syntax** -> `firecrawl --help` or `firecrawl <command> --help`
 - **Install, auth, or setup problems** -> [rules/install.md](rules/install.md)
 - **Output handling and safe file-reading patterns** -> [rules/security.md](rules/security.md)
-- **Integrating Firecrawl into an app, adding `FIRECRAWL_API_KEY` to `.env`, or choosing endpoint usage in product code** -> use the `firecrawl-integrate` skills (already installed alongside this CLI skill)
+- **Integrating Firecrawl into product code** -> use Firecrawl API docs or `firecrawl__*` tools directly
 
 ## Output & Organization
 

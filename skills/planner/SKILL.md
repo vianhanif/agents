@@ -71,7 +71,7 @@ Write the task plan doc at `changelog/{YYYYMMDD}-{ticket-id}-{slug}.md` (e.g. `c
 After the plan is confirmed:
 - **STOP. Do not begin coding.**
 - Report completion with: ticket ID, plan doc path, next step (coder, triage, etc.)
-- The next phase is driven by the user or orchestrator (e.g. `@coder`, `@analyzer`, `sprint-jam-triage`, `sprint-review-orchestrator`)
+- The next phase is driven by the user (e.g. `@coder`, `@rca-advisor`)
 
 ## Rules
 

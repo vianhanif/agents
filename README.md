@@ -7,7 +7,7 @@ Drop-in `~/.agents/` for any agent harness (Warp, Claude Code, OpenCode, Hermes,
 ## What's inside
 
 - `AGENTS.md` — the workflow spec: delegation gate, session chain, safety rules, MCP protocols.
-- `skills/` — role skills (`planner`, `coder`, `review`, `tester`, `rca-advisor`), orchestrators (`sprint-bug-orchestrator`, `jira-sprint-orchestrator`, `sprint-review-orchestrator`), and utility skills (`firecrawl-*`, `context7-mcp`, `writer`, `system-wiper`, etc.).
+- `skills/` — role skills (`planner`, `coder`, `review`, `tester`, `rca-advisor`), workspace-notes symlinks (`branch-release`, `trunk-release`, `repo-identifier`, `claim-advisor`, `manual-claim-payout`, `rca-advisor`, `review`, `glab-request-review`, `workspace-notes`, `mac-compromise-scan`), and utility skills (`firecrawl`, `context7-mcp`, `mcp-gateway-sync`, `security-advisor`, `aws-account-audit`, `writer`, `system-wiper`).
 - `mcp.json` — MCP client config pointing at the 9router-gateway with env-var placeholders.
 - `env.template` — dummy credentials to copy into `.env`.
 - `install.sh` — moves the repo into `~/.agents`.
@@ -26,8 +26,6 @@ cd ~/agents
 
 After install, edit `~/.agents/.env` and fill in real values for:
 - `ROUTER9_GATEWAY_URL` / `ROUTER9_GATEWAY_KEY` — MCP gateway
-- `JIRA_URL` — your Jira base URL
-- `TESTING_ENV_NAME` / `TESTING_ENV_URL` — testing environment identifiers
 
 `.env` is gitignored. Never commit real secrets.
 
