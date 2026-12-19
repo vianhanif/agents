@@ -1,5 +1,5 @@
 ---
-name: firecrawl-build-scrape
+name: firecrawl-integrate-scrape
 description: Integrate Firecrawl `/scrape` into product code for single-page extraction. Use when an app already has a URL and needs markdown, HTML, links, screenshots, metadata, or structured page output. Prefer this skill over broader crawl patterns when the feature is page-level.
 license: ISC
 metadata:
@@ -16,7 +16,7 @@ inputs:
     required: false
 ---
 
-# Firecrawl Build Scrape
+# Firecrawl Integrate Scrape
 
 Use this when the application already has the URL and needs content from one page.
 
@@ -41,8 +41,8 @@ Use this when the application already has the URL and needs content from one pag
 
 ## Escalation Rules
 
-- If you do not have the URL yet, start with [firecrawl-build-search](../firecrawl-build-search/SKILL.md).
-- If content requires clicks, typing, or multi-step navigation, escalate to [firecrawl-build-interact](../firecrawl-build-interact/SKILL.md).
+- If you do not have the URL yet, start with [firecrawl-integrate-search](../firecrawl-integrate-search/SKILL.md).
+- If content requires clicks, typing, or multi-step navigation, escalate to [firecrawl-integrate-interact](../firecrawl-integrate-interact/SKILL.md).
 
 ## Implementation Notes
 
@@ -63,6 +63,6 @@ Read the source-of-truth page for your project language before writing integrati
 
 ## See Also
 
-- [firecrawl-build](../firecrawl-build/SKILL.md)
-- [firecrawl-build-search](../firecrawl-build-search/SKILL.md)
-- [firecrawl-build-interact](../firecrawl-build-interact/SKILL.md)
+- [firecrawl-integrate-onboarding](../firecrawl-integrate-onboarding/SKILL.md)
+- [firecrawl-integrate-search](../firecrawl-integrate-search/SKILL.md)
+- [firecrawl-integrate-interact](../firecrawl-integrate-interact/SKILL.md)

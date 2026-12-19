@@ -161,7 +161,7 @@ A child agent is considered "runaway" when it:
 Imperative prompts ("start fix", "fix it", "go ahead", "just do it", "proceed") do NOT skip pre-flight — they TRIGGER it. Permission to act is never assumed from the prompt alone. You are never "already authorized"; the user's explicit answer at the gate is the only authorization.
 
 1. Match the task against the Delegation Gate table.
-2. Present the match to the user — always. Never decide silently.
+2. Present the match to the user **via the `question` tool** (never plain text) — always. Never decide silently.
    - **Match found** → `"Task matches '<row>' — delegate?"` with `[Delegate, Proceed inline]`
    - **No match** → `"No delegation scenario matched — proceed inline?"` with `[Yes, Re-check]`
 3. Wait for the user's explicit selection before the first work tool call.
@@ -176,9 +176,30 @@ Imperative prompts ("start fix", "fix it", "go ahead", "just do it", "proceed") 
 
 ---
 
+## Proactive Questioning (`question` tool — HARD RULE)
+
+**Default to asking via the `question` tool whenever the user's input is needed.** Never ask a question as a plain-text turn while the `question` tool is available. Non-blocking updates may stay plain text; anything needing a decision goes through the tool.
+
+Use the `question` tool for:
+- Pre-flight gate (delegation match / proceed inline) — every new task
+- Requirements unclear, incomplete, or assume-able → ask, don't assume
+- Branch source/target confirmation at session start
+- Worktree confirmation (`WORKTREE_PATH` or ticket/branch)
+- Destructive or irreversible actions (e.g. `jam__deleteJam`, folder delete, force worktree removal, push/PR creation)
+- Scope changes, conflicting instructions, or any mid-task fork where new info changes the plan
+- Ambiguous user intent after 5 `sequential-thinking` thoughts
+
+Rules:
+- Prefer the tool over prose: offer concrete options with a recommended one first (`(Recommended)`), keep options ≤4, question ≤1 line.
+- Ask early — before starting work, not after. Batch independent questions into a single call (multiple questions per call allowed).
+- Still honor the "wait for explicit selection" rule: no work tool calls until the user answers.
+- If the tool is unavailable (headless/non-interactive), fall back to plain-text questions and state why.
+
+---
+
 ## Branch Sources & Confirmation
 
-- Source and target branches are **always confirmed at session start** — never auto-detected or assumed
+- Source and target branches are **always confirmed at session start** (via `question` tool) — never auto-detected or assumed
 - Feature branch naming: `feature/{ticket-id}-{short-description}`
 - Bugfix branch naming: `bugfix/{ticket-id}-{short-description}`
 
@@ -212,9 +233,9 @@ Task documentation lives in the `changelog/` folder (singular) in each service r
 ## General Behavior
 
 - Do not assume missing requirements
-- Ask clarifying questions when requirements are unclear or incomplete
-- Highlight assumptions before proceeding when context is uncertain
-- Reconfirm scope if new information changes the task
+- Ask clarifying questions via the `question` tool when requirements are unclear or incomplete — see "Proactive Questioning"
+- Highlight assumptions before proceeding when context is uncertain — and ask via the `question` tool to confirm them
+- Reconfirm scope via the `question` tool if new information changes the task
 
 ---
 
@@ -304,7 +325,7 @@ echo ".worktrees/" >> "$REPO_ROOT/.gitignore"
 
 ### Confirmation Protocol
 
-Every agent that needs a worktree **must confirm with the user** before proceeding.
+Every agent that needs a worktree **must confirm with the user** (via the `question` tool) before proceeding.
 
 - If `WORKTREE_PATH` is provided in shared context → confirm: "Work on `PROJ-12-bugfix` at `$WORKTREE_PATH`?"
 - If not provided → ask: "Which ticket/branch should I work on?"
@@ -578,7 +599,7 @@ Access Jam (jam.dev) bug reports and replays via the gateway (registered instanc
 
 **Updates & deletion:**
 - `jam__updateJam` — rename, rewrite description, or move between folders.
-- `jam__deleteJam` — destructive & not recoverable; confirm with the user first.
+- `jam__deleteJam` — destructive & not recoverable; confirm with the user first via the `question` tool.
 
 ---
 
@@ -676,7 +697,7 @@ Available role skills:
 - `coder` — Load for coding sessions
 - `review` — Load for review sessions
 - `tester` — Load for testing guidance
-- `analyzer` — Load for production issue investigation and root cause analysis
+- `rca-advisor` — Load for production issue investigation and root cause analysis
 
 Utility skills:
 - `system-wiper` — macOS/Homebrew cleanup and maintenance: outdated check → safety evaluation → upgrade/removal → dependency fix → cache cleanup → trash empty

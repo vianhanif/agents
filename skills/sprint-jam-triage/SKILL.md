@@ -159,7 +159,7 @@ Only after the user explicitly confirms ALL assumptions do agents proceed toward
 
 | Role | Skill |
 |------|-------|
-| Analyzer (evaluation phase) | `analyzer` — load via `read_skill` at agent start |
+| Analyzer (evaluation phase) | `rca-advisor` — load via `read_skill` at agent start |
 
 ## Output Document Naming
 

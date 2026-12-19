@@ -1,5 +1,5 @@
 ---
-name: firecrawl-build-search
+name: firecrawl-integrate-search
 description: Integrate Firecrawl `/search` into product code and agent workflows. Use when an app needs discovery before extraction, when the feature starts with a query instead of a URL, or when the system should search the web and optionally hydrate result content.
 license: ISC
 metadata:
@@ -16,7 +16,7 @@ inputs:
     required: false
 ---
 
-# Firecrawl Build Search
+# Firecrawl Integrate Search
 
 Use this when the application starts with a query, not a URL.
 
@@ -41,8 +41,8 @@ Use this when the application starts with a query, not a URL.
 
 ## Escalation Rules
 
-- If you already have the URL, use [firecrawl-build-scrape](../firecrawl-build-scrape/SKILL.md).
-- If the result page then requires clicks or form interaction, escalate to [firecrawl-build-interact](../firecrawl-build-interact/SKILL.md).
+- If you already have the URL, use [firecrawl-integrate-scrape](../firecrawl-integrate-scrape/SKILL.md).
+- If the result page then requires clicks or form interaction, escalate to [firecrawl-integrate-interact](../firecrawl-integrate-interact/SKILL.md).
 
 ## Implementation Notes
 
@@ -63,6 +63,6 @@ Read the source-of-truth page for your project language before writing integrati
 
 ## See Also
 
-- [firecrawl-build](../firecrawl-build/SKILL.md)
-- [firecrawl-build-scrape](../firecrawl-build-scrape/SKILL.md)
-- [firecrawl-build-interact](../firecrawl-build-interact/SKILL.md)
+- [firecrawl-integrate-onboarding](../firecrawl-integrate-onboarding/SKILL.md)
+- [firecrawl-integrate-scrape](../firecrawl-integrate-scrape/SKILL.md)
+- [firecrawl-integrate-interact](../firecrawl-integrate-interact/SKILL.md)

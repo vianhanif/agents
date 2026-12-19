@@ -7,7 +7,7 @@ Drop-in `~/.agents/` for any agent harness (Warp, Claude Code, OpenCode, Hermes,
 ## What's inside
 
 - `AGENTS.md` — the workflow spec: delegation gate, session chain, safety rules, MCP protocols.
-- `skills/` — role skills (`planner`, `coder`, `review`, `tester`, `analyzer`), orchestrators (`sprint-bug-orchestrator`, `jira-sprint-orchestrator`, `sprint-review-orchestrator`), and utility skills (`firecrawl-*`, `context7-mcp`, `writer`, `system-wiper`, etc.).
+- `skills/` — role skills (`planner`, `coder`, `review`, `tester`, `rca-advisor`), orchestrators (`sprint-bug-orchestrator`, `jira-sprint-orchestrator`, `sprint-review-orchestrator`), and utility skills (`firecrawl-*`, `context7-mcp`, `writer`, `system-wiper`, etc.).
 - `mcp.json` — MCP client config pointing at the 9router-gateway with env-var placeholders.
 - `env.template` — dummy credentials to copy into `.env`.
 - `install.sh` — moves the repo into `~/.agents`.

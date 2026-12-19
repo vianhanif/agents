@@ -1,5 +1,5 @@
 ---
-name: firecrawl-build-interact
+name: firecrawl-integrate-interact
 description: Integrate Firecrawl `/interact` into product code for dynamic pages and browser actions after scraping. Use when a feature needs clicks, form fills, pagination, authentication-aware flows, or other multi-step interactions that plain `/scrape` cannot complete.
 license: ISC
 metadata:
@@ -16,7 +16,7 @@ inputs:
     required: false
 ---
 
-# Firecrawl Build Interact
+# Firecrawl Integrate Interact
 
 Use this when `/scrape` is not enough because the feature needs to act on the page.
 
@@ -47,7 +47,7 @@ Use this when `/scrape` is not enough because the feature needs to act on the pa
 
 ## Escalation Rules
 
-- If the page can be read directly, stay on [firecrawl-build-scrape](../firecrawl-build-scrape/SKILL.md).
+- If the page can be read directly, stay on [firecrawl-integrate-scrape](../firecrawl-integrate-scrape/SKILL.md).
 
 ## Docs (Source of Truth)
 
@@ -62,6 +62,6 @@ Read the source-of-truth page for your project language before writing integrati
 
 ## See Also
 
-- [firecrawl-build](../firecrawl-build/SKILL.md)
-- [firecrawl-build-scrape](../firecrawl-build-scrape/SKILL.md)
-- [firecrawl-build-search](../firecrawl-build-search/SKILL.md)
+- [firecrawl-integrate-onboarding](../firecrawl-integrate-onboarding/SKILL.md)
+- [firecrawl-integrate-scrape](../firecrawl-integrate-scrape/SKILL.md)
+- [firecrawl-integrate-search](../firecrawl-integrate-search/SKILL.md)

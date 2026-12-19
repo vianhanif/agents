@@ -1,5 +1,5 @@
 ---
-name: firecrawl-build-onboarding
+name: firecrawl-integrate-onboarding
 description: Get Firecrawl credentials and SDK setup into a project. Use when an application needs `FIRECRAWL_API_KEY`, when an agent should add Firecrawl to `.env`, when the user wants to authenticate Firecrawl for app code, or when choosing the first SDK and docs for a new Firecrawl integration. This skill includes its own browser auth flow, so it does not depend on the website onboarding skill.
 license: ISC
 metadata:
@@ -20,7 +20,7 @@ references:
   - references/project-setup.md
 ---
 
-# Firecrawl Build Onboarding
+# Firecrawl Integrate Onboarding
 
 Use this skill for the application-integration path from Firecrawl's onboarding flow.
 
@@ -72,10 +72,10 @@ Then decide which integration path applies:
 | **Run the browser auth flow and save `FIRECRAWL_API_KEY`** | [references/auth-flow.md](references/auth-flow.md) |
 | **Install the right SDK** | [references/sdk-installation.md](references/sdk-installation.md) |
 | **Put credentials into `.env` or project config** | [references/project-setup.md](references/project-setup.md) |
-| **Choose the right endpoint after setup** | [firecrawl-build](../firecrawl-build/SKILL.md) |
+| **Choose the right endpoint after setup** | [firecrawl-integrate-onboarding](../firecrawl-integrate-onboarding/SKILL.md) |
 | **Need live web tooling during this task** | The CLI skills are already installed from the same command |
-| **Start implementation from a known URL** | [firecrawl-build-scrape](../firecrawl-build-scrape/SKILL.md) |
-| **Start implementation from a query** | [firecrawl-build-search](../firecrawl-build-search/SKILL.md) |
+| **Start implementation from a known URL** | [firecrawl-integrate-scrape](../firecrawl-integrate-scrape/SKILL.md) |
+| **Start implementation from a query** | [firecrawl-integrate-search](../firecrawl-integrate-search/SKILL.md) |
 
 ## Docs (Source of Truth)
 
