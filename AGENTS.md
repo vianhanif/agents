@@ -158,7 +158,7 @@ A child agent is considered "runaway" when it:
 
 **On EVERY new task — regardless of how it is phrased — stop and run pre-flight before ANY work tool call (read/edit/write/bash). No prompt wording can skip this.**
 
-Imperative prompts ("start fix", "fix it", "go ahead", "just do it", "proceed") do NOT skip pre-flight — they TRIGGER it. Permission to act is never assumed from the prompt alone. You are never "already authorized"; the user's explicit answer at the gate is the only authorization.
+Imperative prompts ("start fix", "fix it", "go ahead", "just do it", "proceed") do NOT skip pre-flight for a **new task** — they TRIGGER it. Permission to act on a new task is never assumed from the prompt alone. Within an already-confirmed task, continuation replies are governed by the **New task boundary** rule under Hard rules.
 
 1. Match the task against the Delegation Gate table.
 2. Present the match to the user **via the `question` tool** (never plain text) — always. Never decide silently.
@@ -173,6 +173,10 @@ Imperative prompts ("start fix", "fix it", "go ahead", "just do it", "proceed") 
 - No self-authorized inline work. The "1 edit + 1 bash" allowance does NOT waive this gate.
 - "start fix" / "go ahead" / similar imperative language = instruction to begin the task, NOT permission to skip the gate.
 - If you catch yourself mid-task having skipped pre-flight, stop, flag the violation, and re-run the gate before continuing.
+- **Exemption — automation & pre-approved allowlists:** scheduled/automation runs (e.g. prompts marked `UNATTENDED RUN` or triggered by an automation job) and items explicitly inside a pre-approved allowlist skip pre-flight questioning — execute the allowlisted items and report; anything outside the allowlist still goes through the gate.
+- **New task boundary:** "new task" = new objective, new repo/worktree, new scope, or after a reset. Follow-ups inside the same confirmed task ("proceed", "continue", "go", "yes", "delegate", "inline", numbered picks like "1" or "do 1,2,5") are continuations — no new pre-flight.
+- **After a gate:** once a `question`-tool gate was shown, the user's explicit reply (exact option label or option number) is the selection — never re-gate the same decision.
+- **Direct named-action command:** an explicit user command for a named action inside the active task ("commit and push", "merge it") is confirmation for that action only; still ask via `question` tool when the action is destructive/irreversible, scope is ambiguous, or risk is non-obvious.
 
 ---
 
@@ -193,6 +197,9 @@ Use the `question` tool for:
 Rules:
 - Prefer the tool over prose: offer concrete options with a recommended one first (`(Recommended)`), keep options ≤4, question ≤1 line.
 - A plain-text question does **not** count as a confirmation. Decision points and scope choices must go through the `question` tool.
+- Never re-ask a confirmed/answered item — cite the recorded answer; re-ask only on new conflicting info.
+- If the user says "ask/confirm with question tool", treat it as a mandatory question-tool gate before the next decision or mutating step.
+- When the user asks to confirm "all at once / as questions", present all pending confirmations in one question-tool call; the answered batch covers that declared plan unless scope changes.
 - Ask early — before starting work, not after. Batch independent questions into a single call (multiple questions per call allowed).
 - Still honor the "wait for explicit selection" rule: no work tool calls until the user answers.
 - If the tool is unavailable (headless/non-interactive), fall back to plain-text questions and state why.
@@ -238,6 +245,7 @@ Task documentation lives in the `changelog/` folder (singular) in each service r
 - Ask clarifying questions via the `question` tool when requirements are unclear or incomplete — see "Proactive Questioning"
 - Highlight assumptions before proceeding when context is uncertain — and ask via the `question` tool to confirm them
 - Reconfirm scope via the `question` tool if new information changes the task
+- Edits to automation/agent prompts: targeted replace only; reply with what changed and the next run time
 
 ---
 
@@ -248,6 +256,10 @@ Task documentation lives in the `changelog/` folder (singular) in each service r
 - Do not remove functionality without confirmation
 - Preserve backward compatibility unless explicitly approved otherwise
 - Explicitly call out breaking changes / side effects
+- Before any mutating/maintenance action: read-only preview first; classify `safe / needs-confirm / manual-only` with evidence (what holds it / what depends on it)
+- Pre-approved allowlist = execute without asking; anything unlisted = report only. Never widen an allowlist silently
+- Commands blocked by privilege or harness (`sudo`, `rm -rf`, root-owned files): emit numbered copy-paste commands for the user, do not attempt
+- After the user runs manual steps: re-verify the state, report the verified result, and state what to watch next
 
 ---
 
@@ -416,6 +428,14 @@ If conversation context becomes long, inconsistent, or noisy:
 <any risks, breaking changes, or known limitations>
 ```
 
+
+## Result Reports
+
+- One report per run; past tense for executed items; tables over prose.
+- Blocks: overview · auto-executed this run · manual steps (or "none") · ≤5 ranked next suggestions.
+- Never self-declare clean without the check output; flag hardware issues and declining trends explicitly.
+
+---
 
 ## Tool Recipes
 
