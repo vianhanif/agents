@@ -1,0 +1,16 @@
+{
+  "version": 3,
+  "skills": {
+    "firecrawl": {
+      "source": "firecrawl/cli",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/firecrawl/cli.git",
+      "skillPath": "skills/firecrawl-cli/SKILL.md",
+      "skillFolderHash": "d607e3dd104234f487b3da7725b5404bbf339e19",
+      "pluginName": "firecrawl",
+      "installedAt": "2026-05-14T16:20:46.801Z",
+      "updatedAt": "2026-05-14T16:20:46.801Z"
+    }
+  },
+  "dismissed": {}
+}

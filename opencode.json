@@ -1,0 +1,43 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "edit", "resource": "/home/opencode/.config/**", "effect": "deny" },
+    { "action": "edit", "resource": "/home/opencode/.ssh/**", "effect": "deny" },
+    { "action": "shell", "resource": "printenv*", "effect": "deny" },
+    { "action": "shell", "resource": "env*", "effect": "deny" },
+    { "action": "shell", "resource": "cat /proc/*/environ*", "effect": "deny" }
+  ],
+  "mcp": {
+    "servers": {
+      "9router-gateway": {
+        "type": "remote",
+        "url": "{env:ROUTER9_GATEWAY_URL}",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {env:ROUTER9_GATEWAY_KEY}"
+        }
+      }
+    }
+  },
+  "providers": {
+    "9router": {
+      "name": "9Router (local)",
+      "package": "aisdk:@ai-sdk/openai-compatible",
+      "settings": {
+        "baseURL": "{env:ROUTER9_API_URL}",
+        "apiKey": "{env:ROUTER9_API_KEY}"
+      },
+      "models": {
+        "General": {
+          "name": "General (9router combo)"
+        },
+        "Balanced": {
+          "name": "Balanced (9router combo)"
+        },
+        "Deep-Thinker": {
+          "name": "Deep-Thinker (9router combo)"
+        }
+      }
+    }
+  }
+}
