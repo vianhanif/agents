@@ -7,6 +7,8 @@ description: Daily blog story drafter for vianhanif.github.io — queue a future
 
 One story per run. Draft, fact-check, review, syndicate. The human gate is the PR; never merge or publish.
 
+> Source of truth: the daily automation's own prompt is the live, self-contained fallback — it runs even if this skill file is missing. Keep the two in sync; when you edit one, mirror the other.
+
 ## Publishing loop
 
 - Sync first: blog repo `main`, then the read-only session archive (`vianhanif/opencode-sessions`) with a shallow fetch.
