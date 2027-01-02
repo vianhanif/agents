@@ -8,7 +8,7 @@ Drop-in `~/.agents/` for any agent harness (Warp, Claude Code, OpenCode, Hermes,
 
 - `AGENTS.md` — the workflow spec: delegation gate, session chain, safety rules, MCP protocols.
 - `agents/` — v2 subagent definitions (`planner`, `coder`, `reviewer`, `tester`, `analyzer`); symlinked to `~/.config/opencode/agents` by `install.sh`.
-- `skills/` — role skills (`planner`, `coder`, `review`, `tester`), collaboration/devops skills (`glab-request-review`, `mac-compromise-scan`, `ask-session`), and utility skills (`firecrawl`, `context7-mcp`, `security-advisor`, `aws-account-audit`, `writer`, `system-wiper`, `myspace-notes`).
+- `skills/` — role skills (`planner`, `coder`, `review`, `tester`), collaboration/devops skills (`glab-request-review`, `mac-compromise-scan`, `ask-session`), and utility skills (`firecrawl`, `context7-mcp`, `security-advisor`, `aws-account-audit`, `writer`, `blog-writer`, `system-wiper`, `myspace-notes`).
 - `mcp.json` — MCP client config pointing at the 9router-gateway with env-var placeholders.
 - `env.template` — documented env vars. `.env` is **optional** and only used for standalone runs (never auto-sourced).
 - `install.sh` — moves the repo into `~/.agents` and wires the symlinks.
